@@ -180,6 +180,14 @@ Both getters support `string`, `int`, `bool`, `Guid`, and `List<T>`. The request
 
 Parameter storage and dialog mode are static and shared across the application. Use this helper for one dialog exchange at a time; simultaneous or nested exchanges can overwrite each other's state. Access Windows Forms controls on the UI thread, and manage modeless form lifetime in the calling application.
 
+## Window layout persistence
+
+`WindowLayout`, `Ini`, and `AtomicFile` are internal helpers in `Shared.Utils`. This section documents their behavior for maintainers of the `Shared` assembly.
+
+- Call `WindowLayout.Restore(form, path)` before showing the form. It restores the saved position and size, then applies the maximized state if saved. If the saved position or size is unsuitable for the current displays, it centers the window on the primary display and adjusts its size within the working area, subject to the form's minimum size. A missing file, unreadable file, or invalid bounds leaves the form's defaults in place.
+- Call `WindowLayout.Save(form, lastVisibleState, path)` when closing the form. Pass the last normal or maximized state so closing a minimized window preserves how it should reopen. The helper uses the form's current bounds when normal and its restore bounds otherwise. It skips invalid bounds and ignores I/O and access errors.
+- Use a dedicated INI file in an existing writable directory. Saving writes a new `[mainWindow]` section with `x`, `y`, `width`, `height`, and `maximized` (`1` or `0`), replacing the entire file. `Ini` treats section and key names as case-insensitive, and `AtomicFile` stages the UTF-8 output in a sibling `.tmp` file before moving or replacing the destination.
+
 ## Build from source
 
 ```shell
